@@ -2775,6 +2775,17 @@ pub fn run_claude_code_plugins(ctx: &ExecutionContext) -> Result<()> {
             );
             continue;
         }
+        // Plugins bundled inside Claude Code itself (`@builtin`, e.g.
+        // `cc-plugin-privacy@builtin`) ship with the `claude` binary, so they
+        // update with `claude update`. `claude plugin update` answers
+        // "Plugin ... not found" for them, which would fail the whole step.
+        if plugin.id.ends_with("@builtin") {
+            debug!(
+                "Skipping plugin {}: builtin plugins update with Claude Code itself",
+                plugin.id
+            );
+            continue;
+        }
         let mut cmd = ctx.execute(&claude);
         cmd.args(["plugin", "update", &plugin.id, "--scope", &plugin.scope]);
         if let Some(path) = &plugin.project_path {
