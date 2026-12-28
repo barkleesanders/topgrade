@@ -10,8 +10,8 @@ use color_eyre::eyre::Result;
 #[cfg(unix)]
 use color_eyre::eyre::bail;
 use rust_i18n::t;
+use self_update_crate::ReleaseStatus;
 use self_update_crate::backends::github::Update;
-use self_update_crate::update::UpdateStatus;
 
 use super::terminal::{print_info, print_separator};
 use crate::execution_context::ExecutionContext;
@@ -48,16 +48,16 @@ pub fn self_update(ctx: &ExecutionContext) -> Result<()> {
 
         let result = update_builder.build()?.update_extended()?;
 
-        if let UpdateStatus::Updated(release) = &result {
+        if let ReleaseStatus::Updated(release) = &result {
             println!(
                 "{}",
                 t!(
                     "Topgrade upgraded from {from_version} to {to_version}:\n",
                     from_version = current_version,
-                    to_version = release.version
+                    to_version = release.version()
                 )
             );
-            if let Some(body) = &release.body {
+            if let Some(body) = release.body() {
                 println!("{body}");
             }
         } else {
@@ -65,7 +65,7 @@ pub fn self_update(ctx: &ExecutionContext) -> Result<()> {
         }
 
         {
-            if result.updated() {
+            if result.is_updated() {
                 print_info(t!("Respawning..."));
                 #[expect(clippy::disallowed_methods)]
                 let mut command = Command::new(current_exe?);

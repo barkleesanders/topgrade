@@ -5,7 +5,6 @@ use std::process::Command;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 
-use chrono::{Local, Timelike};
 use color_eyre::eyre;
 use color_eyre::eyre::Context;
 use console::{Color, Term, measure_text_width, style};
@@ -142,7 +141,7 @@ impl Terminal {
             String::from(message.as_ref())
         };
 
-        let now = Local::now();
+        let now = jiff::Zoned::now();
         let message = if self.display_time {
             format!(
                 "{}{:02}:{:02}:{:02} - {}",
